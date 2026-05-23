@@ -1,0 +1,40 @@
+services:
+  ipl-dashboard:
+    build: .
+    command: streamlit run app.py --server.address=0.0.0.0 --server.port=8501
+    ports:
+      - "8501:8501"
+    environment:
+      PYTHONPATH: /app/src
+      DATABASE_URL: postgresql://ipl:ipl@postgres:5432/ipl
+    depends_on:
+      - postgres
+    volumes:
+      - ./data:/app/data
+
+  ipl-api:
+    build: .
+    command: uvicorn ipl_ai_platform.api:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    environment:
+      PYTHONPATH: /app/src
+      DATABASE_URL: postgresql://ipl:ipl@postgres:5432/ipl
+    depends_on:
+      - postgres
+    volumes:
+      - ./data:/app/data
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ipl
+      POSTGRES_USER: ipl
+      POSTGRES_PASSWORD: ipl
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+volumes:
+  postgres-data:
